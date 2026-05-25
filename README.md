@@ -2,18 +2,26 @@
 
 [简体中文](README.zh-CN.md) | English
 
-A Tauri plugin that provides secure storage functionality for Android applications using EncryptedSharedPreferences.
+A Tauri plugin that provides secure storage functionality across multiple platforms.
 
 ## Features
 
 - Encrypted key-value secure storage
-- Android-only support using EncryptedSharedPreferences
+- Multi-platform support:
+  - **Android**: EncryptedSharedPreferences + Android Keystore
+  - **Desktop (Windows/Linux/macOS)**: OS-native credential storage via `keyring`
 - Simple API: set, get, and delete operations
 - Built-in encryption mechanism to protect sensitive data
 
 ## Platform Support
 
-Android only
+| Platform | Status | Backend |
+|----------|--------|---------|
+| Android | ✅ Supported | EncryptedSharedPreferences |
+| Windows | ✅ Supported | Windows Credential Manager |
+| Linux | ✅ Supported | Secret Service (GNOME Keyring / KWallet) |
+| macOS | ✅ Supported | macOS Keychain |
+| iOS | ❌ Not yet | - |
 
 ## Installation
 
@@ -197,16 +205,24 @@ Deletes a value by key.
 
 ## Security
 
-- Uses Android's **EncryptedSharedPreferences** for secure data storage
+### Android
+- Uses **EncryptedSharedPreferences** for secure data storage
 - All data is encrypted at rest
 - Keys are generated and stored in the Android Keystore system
 - Data is only accessible by your application
 
+### Desktop (Windows/Linux/macOS)
+- Uses OS-native credential storage via the `keyring` crate
+- **Windows**: Windows Credential Manager
+- **Linux**: Secret Service (GNOME Keyring, KWallet)
+- **macOS**: macOS Keychain
+- Credentials are encrypted and protected by the operating system
+
 ## Limitations
 
-- **Android only** - This plugin currently only supports Android devices
-- Not supported on desktop platforms (macOS, Windows, Linux) or iOS
-- Requires Android API level 23 (Android 6.0) or higher
+- **iOS not supported** - iOS support is not yet implemented
+- Android requires API level 23 (Android 6.0) or higher
+- Desktop backend depends on OS credential store availability
 
 ## Contributing
 

@@ -8,41 +8,21 @@ pub use models::*;
 #[cfg(target_os = "android")]
 mod mobile;
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+mod desktop;
+
 mod commands;
 mod error;
 mod models;
 
 pub use error::{Error, Result};
 
-/// Android 下用 mobile::SecureStorage；非 Android 下提供一个空实现，保证可编译。
+/// Android: mobile::SecureStorage; Desktop (Windows/Linux/macOS): desktop::SecureStorage
 #[cfg(target_os = "android")]
 pub use mobile::SecureStorage;
 
-#[cfg(not(target_os = "android"))]
-pub struct SecureStorage<R: Runtime>(std::marker::PhantomData<fn() -> R>);
-
-#[cfg(not(target_os = "android"))]
-impl<R: Runtime> SecureStorage<R> {
-    pub fn new() -> Self {
-        Self(std::marker::PhantomData)
-    }
-
-    pub fn set(&self, _payload: SetRequest) -> crate::Result<SetResponse> {
-        Err(crate::Error::Other(
-            "secure_storage 仅在 Android 实现".into(),
-        ))
-    }
-
-    pub fn get(&self, _payload: GetRequest) -> crate::Result<GetResponse> {
-        Ok(GetResponse { value: None })
-    }
-
-    pub fn delete(&self, _payload: DeleteRequest) -> crate::Result<DeleteResponse> {
-        Err(crate::Error::Other(
-            "secure_storage 仅在 Android 实现".into(),
-        ))
-    }
-}
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+pub use desktop::SecureStorage;
 
 /// Extensions to access the secure-storage APIs.
 pub trait SecureStorageExt<R: Runtime> {
@@ -70,10 +50,10 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
                 app.manage(secure_storage);
             }
 
-            #[cfg(not(target_os = "android"))]
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
             {
-                let _ = api;
-                app.manage(SecureStorage::<R>::new());
+                let secure_storage = desktop::init(app, api)?;
+                app.manage(secure_storage);
             }
 
             Ok(())

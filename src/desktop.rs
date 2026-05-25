@@ -42,7 +42,7 @@ impl<R: Runtime> SecureStorage<R> {
         let entry = keyring::Entry::new(SERVICE, &payload.key)
             .map_err(|e| crate::Error::Other(e.to_string()))?;
 
-        match entry.delete_password() {
+        match entry.delete_credential() {
             Ok(_) => Ok(DeleteResponse {}),
             Err(keyring::Error::NoEntry) => Ok(DeleteResponse {}),
             Err(e) => Err(crate::Error::Other(e.to_string())),
