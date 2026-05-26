@@ -2,18 +2,26 @@
 
 简体中文 | [English](README.md)
 
-一个为 Android 应用程序提供安全存储功能的 Tauri 插件，使用 EncryptedSharedPreferences 实现。
+跨平台 Tauri 安全存储插件。
 
 ## 功能特性
 
 - 加密的键值对安全存储
-- 仅支持 Android 平台，使用 EncryptedSharedPreferences
-- 简洁的 API：set、get 和 delete 操作
-- 内置加密机制，保护敏感数据
+- 多平台支持：
+  - **Android**：EncryptedSharedPreferences + Android Keystore
+  - **桌面端 (Windows/Linux/macOS)**：通过 `keyring` 调用操作系统原生凭据存储
+- 简洁的 API：set、get、delete 操作
+- 内置加密机制以保护敏感数据
 
 ## 平台支持
 
-仅支持安卓平台
+| 平台    | 状态     | 后端                                     |
+| ------- | -------- | ---------------------------------------- |
+| Android | 支持     | EncryptedSharedPreferences               |
+| Windows | 支持     | Windows Credential Manager               |
+| Linux   | 支持     | Secret Service (GNOME Keyring / KWallet) |
+| macOS   | 支持     | macOS Keychain                           |
+| iOS     | 尚未支持 | -                                        |
 
 ## 安装
 
@@ -71,7 +79,7 @@ export type SecureKeyName = "API_TOKEN" | "USER_PASSWORD" | "SECRET_KEY";
 // 设置值
 export async function secureSetKey(
   key: SecureKeyName,
-  value: string
+  value: string,
 ): Promise<void> {
   await invoke("plugin:secure-storage|set", { key, value });
 }
@@ -80,7 +88,7 @@ export async function secureSetKey(
 export async function secureGetKey(key: SecureKeyName): Promise<string | null> {
   const res = await invoke<{ value: string | null }>(
     "plugin:secure-storage|get",
-    { key }
+    { key },
   );
   return res?.value ?? null;
 }
@@ -197,16 +205,26 @@ pub fn delete_api_token(app: &tauri::AppHandle) -> Result<(), String> {
 
 ## 安全性
 
-- 使用 Android 的 **EncryptedSharedPreferences** 进行安全数据存储
-- 所有数据在静态存储时都经过加密
-- 密钥在 Android Keystore 系统中生成和存储
-- 数据仅能被您的应用程序访问
+### Android
+
+- 使用 **EncryptedSharedPreferences** 进行安全数据存储
+- 数据静态加密
+- 密钥由 Android Keystore 系统生成和保管
+- 数据仅限本应用访问
+
+### 桌面端 (Windows/Linux/macOS)
+
+- 通过 `keyring` crate 调用操作系统原生凭据存储
+- **Windows**：Windows Credential Manager
+- **Linux**：Secret Service (GNOME Keyring、KWallet)
+- **macOS**：macOS Keychain
+- 凭据由操作系统加密和保护
 
 ## 限制
 
-- **仅支持 Android** - 此插件目前仅支持 Android 设备
-- 不支持桌面平台（macOS、Windows、Linux）或 iOS
-- 需要 Android API level 23（Android 6.0）或更高版本
+- **iOS 尚未支持**
+- Android 需要 API level 23 (Android 6.0) 或更高版本
+- 桌面端依赖操作系统凭据存储服务的可用性
 
 ## 贡献
 

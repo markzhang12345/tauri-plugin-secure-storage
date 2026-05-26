@@ -17,11 +17,11 @@ A Tauri plugin that provides secure storage functionality across multiple platfo
 
 | Platform | Status | Backend |
 |----------|--------|---------|
-| Android | ✅ Supported | EncryptedSharedPreferences |
-| Windows | ✅ Supported | Windows Credential Manager |
-| Linux | ✅ Supported | Secret Service (GNOME Keyring / KWallet) |
-| macOS | ✅ Supported | macOS Keychain |
-| iOS | ❌ Not yet | - |
+| Android | Supported | EncryptedSharedPreferences |
+| Windows | Supported | Windows Credential Manager |
+| Linux | Supported | Secret Service (GNOME Keyring / KWallet) |
+| macOS | Supported | macOS Keychain |
+| iOS | Not yet | - |
 
 ## Installation
 
